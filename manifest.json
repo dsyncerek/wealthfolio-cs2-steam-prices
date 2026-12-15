@@ -1,0 +1,48 @@
+{
+  "id": "cs2-steam-prices",
+  "name": "CS2 Steam Prices",
+  "version": "1.0.0",
+  "description": "Today's Steam Community Market prices of CS2 items (cases, stickers, skins), saved as manual quotes on demand",
+  "author": "dsyncerek",
+  "main": "dist/addon.js",
+  "sdkVersion": "3.13.1",
+  "minWealthfolioVersion": "3.13.0",
+  "enabled": true,
+  "hostDependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@wealthfolio/addon-sdk": "^3.13.1",
+    "@wealthfolio/ui": "^3.13.1",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "permissions": [
+    {
+      "category": "accounts",
+      "functions": ["getAll"],
+      "purpose": "Find accounts named Steam or CS2"
+    },
+    {
+      "category": "portfolio",
+      "functions": ["getHoldings"],
+      "purpose": "Read the items held on those accounts"
+    },
+    {
+      "category": "quotes",
+      "functions": ["getHistory", "update"],
+      "purpose": "Show the latest manual price and save today's Steam price as a manual quote"
+    },
+    {
+      "category": "network",
+      "functions": ["request"],
+      "purpose": "Read today's prices from the Steam Community Market"
+    }
+  ],
+  "keywords": ["wealthfolio", "addon", "steam", "cs2", "counter-strike", "collectibles"],
+  "license": "MIT",
+  "network": {
+    "allowedHosts": ["steamcommunity.com"]
+  },
+  "homepage": "https://github.com/dsyncerek/wealthfolio-cs2-steam-prices",
+  "repository": "https://github.com/dsyncerek/wealthfolio-cs2-steam-prices"
+}
