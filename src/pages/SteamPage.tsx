@@ -22,28 +22,15 @@ import {
 } from "@wealthfolio/ui";
 import { useCallback, useEffect, useState } from "react";
 import { today } from "../lib/dates";
-import { lang, t } from "../lib/i18n";
+import { formatDay, formatMoney, t, useI18n } from "../lib/i18n";
 import { scanItems, syncToday, type Item, type RunResult } from "../lib/sync";
 
-const locale = lang === "pl" ? "pl-PL" : undefined;
 const steamUrl = (name: string) => `https://steamcommunity.com/market/listings/730/${encodeURIComponent(name)}`;
-
-function formatPrice(value: number, currency: string) {
-  try {
-    return value.toLocaleString(locale, { style: "currency", currency });
-  } catch {
-    return `${value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
-  }
-}
-
-function formatDay(day: string) {
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(locale);
-}
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function SteamPage({ ctx }: { ctx: AddonContext }) {
+  useI18n();
   const api = ctx.api;
   const [items, setItems] = useState<Item[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,7 +59,8 @@ export function SteamPage({ ctx }: { ctx: AddonContext }) {
     try {
       const result = await syncToday(api, items, setProgress);
       setLast(result);
-      if (result.written) api.toast.success(`${t.title}: ${t.result(result.written)}`);
+      if (result.written)
+        api.toast.success(`${t("addon.title")}: ${t("addon.quotesSaved", { count: result.written })}`);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -85,9 +73,9 @@ export function SteamPage({ ctx }: { ctx: AddonContext }) {
   if (!items) {
     return (
       <Page>
-        <PageHeader heading={t.title} />
+        <PageHeader heading={t("addon.title")} />
         <PageContent>
-          {error ? <ErrorAlert text={error} /> : <p className="text-muted-foreground">{t.loading}</p>}
+          {error ? <ErrorAlert text={error} /> : <p className="text-muted-foreground">{t("page.loading")}</p>}
         </PageContent>
       </Page>
     );
@@ -99,11 +87,11 @@ export function SteamPage({ ctx }: { ctx: AddonContext }) {
   return (
     <Page>
       <PageHeader
-        heading={t.title}
-        text={t.intro}
+        heading={t("addon.title")}
+        text={t("page.intro")}
         actions={
           <Button disabled={busy || !items.length} onClick={() => void refresh()}>
-            {busy ? t.working : t.refresh}
+            {busy ? t("page.working") : t("page.refresh")}
           </Button>
         }
       />
@@ -114,23 +102,23 @@ export function SteamPage({ ctx }: { ctx: AddonContext }) {
 
         {!items.length ? (
           <Alert>
-            <AlertTitle>{t.noItemsTitle}</AlertTitle>
-            <AlertDescription>{t.noItemsText}</AlertDescription>
+            <AlertTitle>{t("items.emptyTitle")}</AlertTitle>
+            <AlertDescription>{t("items.empty")}</AlertDescription>
           </Alert>
         ) : (
           <>
             <Card>
               <CardHeader>
-                <CardTitle>{t.itemsTitle}</CardTitle>
-                {stale > 0 && <CardDescription>{t.stale(stale)}</CardDescription>}
+                <CardTitle>{t("items.title")}</CardTitle>
+                {stale > 0 && <CardDescription>{t("items.stale", { count: stale })}</CardDescription>}
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>{t.colItem}</TableHead>
-                      <TableHead className="text-right">{t.colPrice}</TableHead>
-                      <TableHead className="text-right">{t.colDate}</TableHead>
+                      <TableHead>{t("items.item")}</TableHead>
+                      <TableHead className="text-right">{t("items.price")}</TableHead>
+                      <TableHead className="text-right">{t("items.date")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -154,7 +142,7 @@ export function SteamPage({ ctx }: { ctx: AddonContext }) {
                           </div>
                         </TableCell>
                         <TableCell className="text-right font-medium tabular-nums">
-                          {item.lastPrice !== undefined ? formatPrice(item.lastPrice, item.currency) : "—"}
+                          {item.lastPrice !== undefined ? formatMoney(item.lastPrice, item.currency) : "—"}
                         </TableCell>
                         <TableCell
                           className={`text-right tabular-nums ${item.lastDay === day ? "" : "text-muted-foreground"}`}
@@ -167,7 +155,7 @@ export function SteamPage({ ctx }: { ctx: AddonContext }) {
                 </Table>
               </CardContent>
             </Card>
-            <p className="text-xs text-muted-foreground">{t.footer}</p>
+            <p className="text-xs text-muted-foreground">{t("page.footer")}</p>
           </>
         )}
       </PageContent>
@@ -178,7 +166,7 @@ export function SteamPage({ ctx }: { ctx: AddonContext }) {
 function ResultAlert({ result }: { result: RunResult }) {
   return (
     <Alert variant={result.errors.length ? "destructive" : "default"}>
-      <AlertTitle>{t.result(result.written)}</AlertTitle>
+      <AlertTitle>{t("addon.quotesSaved", { count: result.written })}</AlertTitle>
       {result.errors.length > 0 && (
         <AlertDescription>
           <ul className="list-disc pl-5">
@@ -195,7 +183,7 @@ function ResultAlert({ result }: { result: RunResult }) {
 function ErrorAlert({ text }: { text: string }) {
   return (
     <Alert variant="destructive">
-      <AlertTitle>{t.error}</AlertTitle>
+      <AlertTitle>{t("addon.error")}</AlertTitle>
       <AlertDescription>{text}</AlertDescription>
     </Alert>
   );

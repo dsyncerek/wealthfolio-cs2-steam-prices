@@ -1,0 +1,28 @@
+{
+  "addon": {
+    "title": "Ceny CS2",
+    "quotesSaved": "Zapisano kursów: {{count}}",
+    "error": "Błąd"
+  },
+  "page": {
+    "intro": "Ceny z rynku Steam, tak jak na Steam (bez odliczania prowizji), zapisywane jako kurs ręczny (MANUAL). Nic nie pobiera się samo — tylko po kliknięciu przycisku.",
+    "refresh": "Odśwież dzisiejsze ceny",
+    "working": "Trwa…",
+    "loading": "Wczytywanie…",
+    "waiting": "Steam: za dużo zapytań, czekam {{seconds}} s…",
+    "footer": "Zapisywana jest tylko dzisiejsza cena. Historię cen Steam udostępnia tylko zalogowanym, a dodatek nie może się zalogować, więc dzień bez odświeżenia zostaje bez kursu."
+  },
+  "items": {
+    "emptyTitle": "Brak przedmiotów",
+    "empty": "Dodatek szuka pozycji na aktywnych kontach, których nazwa zawiera „Steam” albo „CS2”. Nazwa aktywa musi być dokładnie nazwą przedmiotu na rynku Steam (market_hash_name), np. „Chroma 2 Case”.",
+    "title": "Przedmioty",
+    "stale": "Bez dzisiejszej ceny: {{count}}",
+    "item": "Przedmiot",
+    "price": "Cena",
+    "date": "Data ceny"
+  },
+  "problems": {
+    "unsupportedCurrency": "Steam nie podaje cen w {{currency}}",
+    "noPrice": "Steam nie podał ceny (brak sprzedaży i ofert)"
+  }
+}

@@ -20,7 +20,7 @@ const enable: AddonEnableFunction = (ctx) => {
   ctx.router.add({ id: ADDON_ID, path: `/addons/${ADDON_ID}`, component: AddonRoute });
   const sidebar = ctx.sidebar.addItem({
     id: ADDON_ID,
-    label: t.title,
+    label: t("addon.title"),
     icon: "package",
     route: `/addons/${ADDON_ID}`,
     order: 110,

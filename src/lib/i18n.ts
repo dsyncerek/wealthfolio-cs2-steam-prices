@@ -1,55 +1,107 @@
-/** UI texts: Polish when the app runs in Polish, English otherwise. */
-export type Lang = "en" | "pl";
+import { useAddonTranslation } from "@wealthfolio/addon-sdk";
+import en from "../locales/en.json";
+import pl from "../locales/pl.json";
 
-export const lang: Lang =
-  typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("pl") ? "pl" : "en";
+/**
+ * UI texts and number/date formatting.
+ *
+ * The language follows Wealthfolio's setting; languages the addon has no translation for fall back
+ * to English. Wealthfolio has no Polish interface yet, so the Polish texts are used once it does.
+ *
+ * Code outside React (sidebar label, toasts, sync messages) uses `t` directly; components call
+ * `useI18n()` so they re-render when the host language changes.
+ */
 
-const en = {
-  title: "CS2 prices",
-  intro:
-    "Steam Community Market prices, as shown on Steam (before the market fee), saved as manual (MANUAL) quotes. Nothing is fetched on its own — only when you click the button.",
-  refresh: "Refresh today's prices",
-  working: "Working…",
-  loading: "Loading…",
-  error: "Error",
-  noItemsTitle: "No items",
-  noItemsText:
-    "The addon looks for positions on active accounts whose name contains “Steam” or “CS2”. The asset name must be the item's exact name on the Steam market (market_hash_name), e.g. “Chroma 2 Case”.",
-  itemsTitle: "Items",
-  stale: (n: number) => `Without today's price: ${n}`,
-  colItem: "Item",
-  colPrice: "Price",
-  colDate: "Price date",
-  footer:
-    "Only today's price is saved. Steam serves price history only to signed-in users, which an addon cannot do, so a day without a refresh stays without a quote.",
-  result: (n: number) => `Quotes saved: ${n}`,
-  waiting: (s: number) => `Steam: too many requests, waiting ${s} s…`,
-  unsupportedCurrency: (c: string) => `Steam has no prices in ${c}`,
-  noPrice: "Steam returned no price (no sales or listings)",
-};
+export type Language = "en" | "pl";
+type Bundle = typeof en;
 
-const pl: typeof en = {
-  title: "Ceny CS2",
-  intro:
-    "Ceny z rynku Steam, tak jak na Steam (bez odliczania prowizji), zapisywane jako kurs ręczny (MANUAL). Nic nie pobiera się samo — tylko po kliknięciu przycisku.",
-  refresh: "Odśwież dzisiejsze ceny",
-  working: "Trwa…",
-  loading: "Wczytywanie…",
-  error: "Błąd",
-  noItemsTitle: "Brak przedmiotów",
-  noItemsText:
-    "Dodatek szuka pozycji na aktywnych kontach, których nazwa zawiera „Steam” albo „CS2”. Nazwa aktywa musi być dokładnie nazwą przedmiotu na rynku Steam (market_hash_name), np. „Chroma 2 Case”.",
-  itemsTitle: "Przedmioty",
-  stale: (n: number) => `Bez dzisiejszej ceny: ${n}`,
-  colItem: "Przedmiot",
-  colPrice: "Cena",
-  colDate: "Data ceny",
-  footer:
-    "Zapisywana jest tylko dzisiejsza cena. Historię cen Steam udostępnia tylko zalogowanym, a dodatek nie może się zalogować, więc dzień bez odświeżenia zostaje bez kursu.",
-  result: (n: number) => `Zapisano kursów: ${n}`,
-  waiting: (s: number) => `Steam: za dużo zapytań, czekam ${s} s…`,
-  unsupportedCurrency: (c: string) => `Steam nie podaje cen w ${c}`,
-  noPrice: "Steam nie podał ceny (brak sprzedaży i ofert)",
-};
+const bundles: Record<Language, Bundle> = { en, pl };
+export const LANGUAGES = Object.keys(bundles) as Language[];
 
-export const t = lang === "pl" ? pl : en;
+type Leaves<T, P extends string = ""> = {
+  [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`>;
+}[keyof T & string];
+
+/** Dotted path of a text in the locale files, e.g. "page.refresh". */
+export type Key = Leaves<Bundle>;
+export type Vars = Record<string, string | number>;
+
+function supported(code: string | null | undefined): Language | undefined {
+  const base = code?.toLowerCase().split(/[-_]/)[0];
+  return LANGUAGES.find((language) => language === base);
+}
+
+/** Wealthfolio's language if the addon has it, otherwise English. */
+export function pickLanguage(host: string | null | undefined): Language {
+  return supported(host) ?? "en";
+}
+
+// The addon sandbox sets <html lang> to the host language before addon code runs.
+const documentLanguage = () => (typeof document !== "undefined" ? document.documentElement.lang : undefined);
+
+let current: Language = pickLanguage(documentLanguage());
+
+export const language = (): Language => current;
+
+function lookup(bundle: unknown, key: string): string | undefined {
+  let node = bundle;
+  for (const part of key.split(".")) {
+    if (typeof node !== "object" || node === null) return undefined;
+    node = (node as Record<string, unknown>)[part];
+  }
+  return typeof node === "string" ? node : undefined;
+}
+
+/** Text in the given language with `{{name}}` placeholders filled in; falls back to English. */
+export function translate(lang: Language, key: Key, vars?: Vars): string {
+  const text = lookup(bundles[lang], key) ?? lookup(bundles.en, key) ?? key;
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) =>
+    vars && name in vars ? String(vars[name]) : match,
+  );
+}
+
+export const t = (key: Key, vars?: Vars): string => translate(current, key, vars);
+
+/** For components: re-renders on host language changes and returns `t` for the current language. */
+export function useI18n() {
+  let host: string | undefined;
+  try {
+    host = useAddonTranslation().language;
+  } catch {
+    // Outside the Wealthfolio sandbox (e.g. a dev preview) there is no host language.
+    host = documentLanguage();
+  }
+  current = pickLanguage(host);
+  return { t, language: current };
+}
+
+// Formatting --------------------------------------------------------------------------------------
+
+const locale = () => (current === "pl" ? "pl-PL" : "en-US");
+
+export function formatNumber(value: number, fractionDigits?: number): string {
+  return value.toLocaleString(locale(), {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits ?? 6,
+  });
+}
+
+export function formatMoney(value: number, currency: string): string {
+  try {
+    return value.toLocaleString(locale(), { style: "currency", currency });
+  } catch {
+    return `${formatNumber(value, 2)} ${currency}`;
+  }
+}
+
+/** Formats a calendar day "YYYY-MM-DD" without shifting it through a time zone. */
+export function formatDay(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  if (!y || !m || !d) return day;
+  return new Date(y, m - 1, d).toLocaleDateString(locale());
+}
+
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(locale());
+}

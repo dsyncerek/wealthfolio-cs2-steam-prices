@@ -92,14 +92,14 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 export async function syncToday(api: Api, items: Item[], progress?: Progress): Promise<RunResult> {
   const result: RunResult = { written: 0, errors: [] };
   const day = today();
-  const steam = new SteamClient(api.network, (s) => progress?.(t.waiting(s)));
+  const steam = new SteamClient(api.network, (seconds) => progress?.(t("page.waiting", { seconds })));
   for (const [i, item] of items.entries()) {
     progress?.(`[${i + 1}/${items.length}] ${item.name}`);
     try {
       const currencyId = STEAM_CURRENCIES[item.currency];
-      if (!currencyId) throw new Error(t.unsupportedCurrency(item.currency || "?"));
+      if (!currencyId) throw new Error(t("problems.unsupportedCurrency", { currency: item.currency || "?" }));
       const gross = await steam.priceToday(item.name, currencyId);
-      if (gross === null) throw new Error(t.noPrice);
+      if (gross === null) throw new Error(t("problems.noPrice"));
       const price = roundPrice(gross);
       await api.quotes.update(item.assetId, manualQuote(item.assetId, day, price, item.currency));
       item.lastDay = day;

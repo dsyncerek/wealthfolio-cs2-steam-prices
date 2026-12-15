@@ -6,6 +6,19 @@ All notable changes to this addon are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- Polish README (`README.pl.md`), shipped in the zip together with the licence.
+
+### Changed
+
+- Translations moved to `src/locales/*.json`. The language now follows Wealthfolio's setting
+  instead of the system language, without a restart. Wealthfolio has no Polish interface yet, so
+  the addon shows English until it does.
+- README rewritten: setup, permissions, troubleshooting, development.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added
@@ -16,5 +29,6 @@ All notable changes to this addon are documented here. The format is based on
 - Addon page listing each item with its latest price and price date.
 - English and Polish interface.
 
-[Unreleased]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/releases/tag/v1.0.0

@@ -1,0 +1,28 @@
+{
+  "addon": {
+    "title": "CS2 prices",
+    "quotesSaved": "Quotes saved: {{count}}",
+    "error": "Error"
+  },
+  "page": {
+    "intro": "Steam Community Market prices, as shown on Steam (before the market fee), saved as manual (MANUAL) quotes. Nothing is fetched on its own — only when you click the button.",
+    "refresh": "Refresh today's prices",
+    "working": "Working…",
+    "loading": "Loading…",
+    "waiting": "Steam: too many requests, waiting {{seconds}} s…",
+    "footer": "Only today's price is saved. Steam serves price history only to signed-in users, which an addon cannot do, so a day without a refresh stays without a quote."
+  },
+  "items": {
+    "emptyTitle": "No items",
+    "empty": "The addon looks for positions on active accounts whose name contains “Steam” or “CS2”. The asset name must be the item's exact name on the Steam market (market_hash_name), e.g. “Chroma 2 Case”.",
+    "title": "Items",
+    "stale": "Without today's price: {{count}}",
+    "item": "Item",
+    "price": "Price",
+    "date": "Price date"
+  },
+  "problems": {
+    "unsupportedCurrency": "Steam has no prices in {{currency}}",
+    "noPrice": "Steam returned no price (no sales or listings)"
+  }
+}
