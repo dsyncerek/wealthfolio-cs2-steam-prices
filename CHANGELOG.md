@@ -6,6 +6,8 @@ All notable changes to this addon are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+
 ### Changed
 
 - Addon page laid out the same way in both addons: header with title, short subtitle and actions;
@@ -37,6 +39,7 @@ All notable changes to this addon are documented here. The format is based on
 - Addon page listing each item with its latest price and price date.
 - English and Polish interface.
 
-[Unreleased]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/dsyncerek/wealthfolio-cs2-steam-prices/releases/tag/v1.0.0
