@@ -63,9 +63,10 @@ prices**. The addon goes through the items one by one (about a minute for 20 ite
 [Limitations](#limitations)) and saves today's price of each. Clicking again on the same day
 overwrites today's quote.
 
-The page lists every item with a link to its Steam Market page, its latest price and the date of
-that price. Items without a price for today are greyed out; errors (e.g. an unsupported currency
-or a misspelled name) are listed after the refresh.
+The page lists every item (click it to open the holding in Wealthfolio) with its quantity, latest
+price and the date of that price; dates other than today are greyed out. Errors (e.g. an
+unsupported currency or a misspelled name) are listed after the refresh, and the time of the last
+refresh is shown under the table.
 
 ## How the price is calculated
 

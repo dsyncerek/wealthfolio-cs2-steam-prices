@@ -63,9 +63,10 @@ ceny**. Dodatek przechodzi przez przedmioty po kolei (ok. minuty na 20 przedmiot
 [Ograniczenia](#ograniczenia)) i zapisuje dzisiejszą cenę każdego. Ponowne kliknięcie tego samego
 dnia nadpisuje dzisiejszy kurs.
 
-Strona pokazuje każdy przedmiot z linkiem do rynku Steam, ostatnią ceną i datą tej ceny.
-Przedmioty bez dzisiejszej ceny są wyszarzone; błędy (np. nieobsługiwana waluta albo literówka w
-nazwie) pojawiają się po odświeżeniu.
+Strona pokazuje każdy przedmiot (kliknięcie otwiera pozycję w Wealthfolio) z ilością, ostatnią
+ceną i datą tej ceny; daty inne niż dzisiejsza są wyszarzone. Błędy (np. nieobsługiwana waluta
+albo literówka w nazwie) pojawiają się po odświeżeniu, a czas ostatniego odświeżenia jest pod
+tabelą.
 
 ## Jak liczona jest cena
 
@@ -109,7 +110,7 @@ więc na razie dodatek jest po angielsku i przełączy się na polski, gdy Wealt
 | ---------------------------- | ----------------------------------------------------------------------- |
 | _Brak przedmiotów_           | Sprawdź, czy nazwa konta zawiera „Steam” albo „CS2” i czy jest aktywne. |
 | _Steam nie podaje cen w XXX_ | Zmień walutę aktywa na walutę portfela Steam.                           |
-| _Steam nie podał ceny_       | Porównaj nazwę aktywa z linkiem do rynku Steam.                         |
+| _Steam nie podał ceny_       | Porównaj nazwę aktywa z adresem przedmiotu na rynku Steam.              |
 | _Steam: za dużo zapytań_     | Nic: dodatek czeka i ponawia. Jeśli to trwa, spróbuj później.           |
 
 ## Rozwój

@@ -4,7 +4,7 @@ import { t } from "./i18n";
 import { roundPrice, STEAM_CURRENCIES, SteamClient } from "./steam";
 
 /** The subset of the host API the addon uses. */
-export type Api = Pick<HostAPI, "accounts" | "portfolio" | "quotes" | "network" | "logger">;
+export type Api = Pick<HostAPI, "accounts" | "portfolio" | "quotes" | "network" | "storage" | "logger">;
 
 /** Accounts whose name contains this text are treated as Steam inventories. */
 export const ACCOUNT_PATTERN = /steam|cs2/i;
@@ -16,7 +16,10 @@ export interface Item {
   symbol: string;
   /** Host instrument field used for the icon (not part of the SDK's Instrument type). */
   instrumentType?: string | null;
+  exchangeMic?: string | null;
   currency: string;
+  /** Total quantity across the Steam/CS2 accounts. */
+  quantity: number;
   /** Day and close of the latest MANUAL quote. */
   lastDay?: Day;
   lastPrice?: number;
@@ -27,6 +30,21 @@ export type Progress = (text: string) => void;
 export interface RunResult {
   written: number;
   errors: string[];
+}
+
+export interface LastRun extends RunResult {
+  at: string;
+}
+
+const LAST_RUN_KEY = "last-run";
+
+export async function loadLastRun(api: Pick<Api, "storage">): Promise<LastRun | null> {
+  try {
+    const raw = await api.storage.get(LAST_RUN_KEY);
+    return raw ? (JSON.parse(raw) as LastRun) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Items held on every active account whose name matches ACCOUNT_PATTERN. */
@@ -46,10 +64,13 @@ export async function scanItems(api: Api): Promise<Item[]> {
           name: instrument.name,
           symbol: instrument.symbol,
           instrumentType: (instrument as { instrumentType?: string | null }).instrumentType ?? null,
+          exchangeMic: (instrument as { exchangeMic?: string | null }).exchangeMic ?? null,
           currency: (instrument.currency || holding.localCurrency || "").toUpperCase(),
+          quantity: 0,
         };
         byAsset.set(instrument.id, item);
       }
+      item.quantity += holding.quantity;
     }
   }
 
@@ -109,5 +130,7 @@ export async function syncToday(api: Api, items: Item[], progress?: Progress): P
       result.errors.push(`${item.name}: ${message(error)}`);
     }
   }
+  const lastRun: LastRun = { at: new Date().toISOString(), ...result };
+  await api.storage.set(LAST_RUN_KEY, JSON.stringify(lastRun));
   return result;
 }

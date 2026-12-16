@@ -6,6 +6,14 @@ All notable changes to this addon are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Addon page laid out the same way in both addons: header with title, short subtitle and actions;
+  the table on its own; last refresh and other details under the table.
+- Positions show logo, symbol and name, and open the holding in Wealthfolio when clicked, instead of
+  an external Steam link that did not open. The table also shows the quantity.
+- The time of the last refresh is saved and shown under the table.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
